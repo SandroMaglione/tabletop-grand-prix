@@ -1,0 +1,17 @@
+Third-party material in Tabletop Grand Prix
+
+The LICENSE file does not cover what is listed here. Each item keeps its own
+licence or belongs to its owner.
+
+- The PixiJS logo (src/host/brand/pixijs-logo.svg), the file PixiJS publishes
+  for "made with PixiJS" credits, used with their permission. The PixiJS name
+  and logo belong to their owners.
+
+- The fonts Chakra Petch and JetBrains Mono, loaded from Google Fonts when the
+  page opens and not stored in this repository. Both are under the SIL Open
+  Font License 1.1.
+
+- The npm dependencies listed in package.json and pnpm-lock.yaml (among them
+  pixi.js, @pixi/3d, effect, @typeonce/ritmo, and alchemy). Each is under the
+  licence stated in its own package. A built copy of the game bundles parts of
+  them.

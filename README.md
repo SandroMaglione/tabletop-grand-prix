@@ -76,7 +76,7 @@ Made by [Sandro Maglione](https://typeonce.games) with [ritmo](https://ritmo.typ
 
 ## License
 
-Apache 2.0 ([LICENSE](LICENSE)). Keep the [NOTICE](NOTICE) crediting Sandro Maglione at [typeonce.games](https://typeonce.games); the Typeonce and PixiJS logos are not covered.
+Tabletop Grand Prix is not open source. Copyright 2026 Sandro Maglione, all rights reserved: its code, art, and audio may not be copied, modified, or reused without written permission (see [LICENSE](LICENSE)). Third-party parts keep their own licences ([THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)). To ask for permission, write to [hello@typeonce.games](mailto:hello@typeonce.games).
 
 ---
 
