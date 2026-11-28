@@ -1,0 +1,274 @@
+/*
+ * The Tabletop Champions launch gate (`champions-gate.ts`): a soft-gate arrival dialog over
+ * the dimmed live scene with an 8-second countdown to the new public demo, and a slim top-centre
+ * pill once dismissed that fades out while driving.
+ *
+ * The wordmark matches Tabletop Champions' official styling (plain italic white TABLETOP over
+ * metallic gold CHAMPIONS); the panel chrome matches the game's HUD (`panels.css`).
+ */
+.tgp-gate {
+  --tc-ink: #14161a;
+  --tc-deep: #0e1013;
+  --tc-gold: #f6b422;
+  --tc-gold-light: #ffe08a;
+  --tc-gold-dark: #d98b0f;
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(11, 15, 31, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  color: var(--hud-text);
+  font-family: "Chakra Petch", Eurostile, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.tgp-gate[hidden], .tgp-gate [hidden] { display: none !important; }
+
+.tgp-gate-card {
+  position: relative;
+  width: min(620px, 100%);
+  box-sizing: border-box;
+  background: var(--hud-back);
+  border: 3px solid rgba(255, 255, 255, 0.26);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(6, 9, 20, 0.72);
+}
+
+/* Gameplay hero with the official Tabletop Champions wordmark across its lower edge. */
+.tgp-gate-hero {
+  position: relative;
+  width: 100%;
+  height: min(330px, 44vh);
+  overflow: hidden;
+  background: var(--tc-deep);
+}
+.tgp-gate-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.tgp-gate-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(85% 65% at 50% 38%, rgba(14, 16, 19, 0.04) 0%, rgba(14, 16, 19, 0.44) 100%),
+    linear-gradient(180deg, rgba(14, 16, 19, 0.08) 0%, rgba(20, 26, 46, 0.28) 54%, var(--hud-back) 100%);
+}
+
+/* Official Tabletop Champions wordmark: plain italic white TABLETOP over metallic gold CHAMPIONS. */
+.tgp-gate-logo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  font-family: "Chakra Petch", Eurostile, "Helvetica Neue", Arial, sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.88;
+  font-size: clamp(46px, 6.2vw, 68px);
+}
+.tgp-gate-logo-top {
+  font-size: 0.44em;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.1em;
+  color: #ffffff;
+  -webkit-text-stroke: 0.03em var(--tc-deep);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.06em 0 var(--tc-deep)) drop-shadow(0 0.12em 0.18em rgba(0, 0, 0, 0.55));
+}
+.tgp-gate-logo-main {
+  padding-right: 0.08em;
+  background: linear-gradient(var(--tc-gold-light), var(--tc-gold) 55%, var(--tc-gold-dark));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.026em var(--tc-deep);
+  filter: drop-shadow(0 0.055em 0 var(--tc-deep)) drop-shadow(0 0.12em 0.18em rgba(0, 0, 0, 0.58));
+}
+
+.tgp-gate-body {
+  padding: 10px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.tgp-gate-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+  text-align: center;
+}
+
+.tgp-gate-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffe066 0%, #f6c227 58%, #e5a317 100%);
+  color: #111524;
+  font-family: "Chakra Petch", Eurostile, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 26px rgba(246, 180, 34, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: filter 120ms ease, transform 90ms ease;
+}
+.tgp-gate-cta:hover, .tgp-gate-cta:focus-visible {
+  filter: brightness(1.06);
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.tgp-gate-cta:active { transform: translateY(1px); }
+.tgp-gate-cta-arrow {
+  font-size: 19px;
+  transition: transform 160ms ease;
+}
+.tgp-gate-cta:hover .tgp-gate-cta-arrow { transform: translateX(3px); }
+
+.tgp-gate-cd-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(17, 21, 36, 0.2);
+}
+.tgp-gate-cd-fill {
+  height: 100%;
+  width: 100%;
+  background: rgba(17, 21, 36, 0.65);
+  transform-origin: left;
+  will-change: transform;
+}
+
+.tgp-gate-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 11px 20px;
+  display: flex;
+  justify-content: center;
+}
+.tgp-gate-stay {
+  border: 0;
+  background: transparent;
+  color: rgba(185, 193, 211, 0.58);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.tgp-gate-stay:hover, .tgp-gate-stay:focus-visible {
+  color: rgba(255, 255, 255, 0.86);
+  outline: none;
+}
+
+/* Persistent top-centre pill once dismissed: fades out while driving, like the closed board. */
+.tgp-gate-pill {
+  --tc-gold: #f6b422;
+  --tc-gold-light: #ffe08a;
+  --tc-gold-dark: #d98b0f;
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 11px 0 13px;
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 4px, transparent 4px 11px),
+    var(--hud-back-a);
+  border: 2px solid rgba(246, 180, 34, 0.55);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--hud-text);
+  font-family: "Chakra Petch", Eurostile, "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  transition: opacity 200ms ease, border-color 150ms ease;
+}
+.tgp-gate-pill[hidden] { display: none !important; }
+.tgp-gate-pill:hover, .tgp-gate-pill:focus-visible {
+  border-color: var(--tc-gold);
+  outline: none;
+}
+.tgp-gate-pill-brand {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+.tgp-gate-pill-brand b {
+  padding-right: 1px;
+  background: linear-gradient(var(--tc-gold-light), var(--tc-gold) 55%, var(--tc-gold-dark));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.tgp-gate-pill-cta {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #111524;
+  background: var(--tc-gold);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.tgp-gate-pill.tgp-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 540px) {
+  .tgp-gate-hero { height: 184px; }
+  .tgp-gate-logo { font-size: 38px; bottom: 10px; }
+  .tgp-gate-body { padding: 4px 14px 14px; gap: 10px; }
+  .tgp-gate-cta { height: 42px; font-size: 14px; }
+  .tgp-gate-pill { height: 30px; padding: 0 8px 0 10px; gap: 7px; }
+  .tgp-gate-pill-brand { font-size: 10.5px; }
+  .tgp-gate-pill-cta { font-size: 9.5px; padding: 2px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgp-gate-cta, .tgp-gate-cta-arrow, .tgp-gate-stay, .tgp-gate-pill { transition: none; }
+}

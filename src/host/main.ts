@@ -42,6 +42,7 @@ import { createActors } from "./actors/index.ts"
 import { createAudio } from "./audio.ts"
 import { chooseBackend } from "./backend.ts"
 import { Bests, boardsLayer, noRival, Rivals } from "./boards.ts"
+import { createChampionsGate } from "./champions-gate.ts"
 import type { Stage } from "./contract.ts"
 import { createField, type Field } from "./field.ts"
 import { createGhost, type Ghost } from "./ghost.ts"
@@ -86,7 +87,8 @@ declare global {
 const loadFont = async (): Promise<void> => {
   const loads = Promise.all([
     ...["400", "500"].map((weight) => document.fonts.load(`${weight} 16px "${hudFont[0] ?? "monospace"}"`)),
-    document.fonts.load(`600 16px "${hudLabelFont[0] ?? "sans-serif"}"`)
+    document.fonts.load(`600 16px "${hudLabelFont[0] ?? "sans-serif"}"`),
+    document.fonts.load(`italic 700 16px "${hudLabelFont[0] ?? "sans-serif"}"`)
   ])
   const timeout = new Promise<void>((resolve) => setTimeout(resolve, 2500))
   try {
@@ -200,6 +202,7 @@ const signup = createSignup({
   done: !(loaded?.settings.signup ?? true),
   keep: () => void run(Settings.use((settings) => settings.change({ signup: false })))
 })
+const championsGate = createChampionsGate()
 /** The wipe covers the window: cut to the lap just driven, and open the board beside it. */
 const showLapAgain = (): void => {
   const finish = laps.lastFinish()
@@ -306,8 +309,8 @@ const step = (): void => {
   }
   const wanted = window.__race?.drive?.(session.view(), track) ?? read.drive
   // While the lap is shown again the player's car is out of sight: only starting again reaches it.
-  // While the whole board is open over the race the car is left alone.
-  const asked = panels.modal() ? idleInput : rerun.active() ? { ...idleInput, restart: wanted.restart } : wanted
+  // While the whole board or the Tabletop Champions gate is open over the race the car is left alone.
+  const asked = panels.modal() || championsGate.modal() ? idleInput : rerun.active() ? { ...idleInput, restart: wanted.restart } : wanted
   // The simulation is given what a replay can hold, so the replay drives the same lap.
   const drive = quantise(asked)
   session.tick(drive)
@@ -396,11 +399,15 @@ const loop = FixedLoop.start({
     passMarks.update(shown, raced === null ? field.ghosts() : [racedMark, ...field.ghosts()], seconds)
     hud.update(view, { pad: padLabel, car: shown.car, replay: watched !== null ? { kind: "run", run: watched } : replaying ? { kind: "lap" } : null }, seconds)
     panels.update(view.lap.phase === "running")
+    championsGate.update(view.lap.phase === "running")
     signup.update(replaying && watched === null)
     replayLook.show(replaying)
     audio.update(shown)
     stage.app.ticker.update(nowMs)
-    if (framesDrawn < 3 && ++framesDrawn === 3) finishLoading(document)
+    if (framesDrawn < 3 && ++framesDrawn === 3) {
+      finishLoading(document)
+      championsGate.ready()
+    }
   },
   onFailure: (failure) => console.error("the race loop stopped", failure)
 })
