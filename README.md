@@ -4,6 +4,8 @@
 
 <p align="center"><a href="https://tabletop-grand-prix.typeonce.games"><b>▶ Play in your browser</b></a> · free, nothing to install</p>
 
+<p align="center">Tabletop Grand Prix grew into <a href="https://typeonce.games/tabletop-champions"><b>Tabletop Champions</b></a>, with a free demo · <a href="https://typeonce.games">More games by Typeonce Games</a></p>
+
 <a href="docs/media/trailer.mp4">
   <picture>
     <source srcset="docs/media/tabletop-grand-prix.avif" type="image/avif">
