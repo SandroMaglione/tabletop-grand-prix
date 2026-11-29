@@ -4,10 +4,12 @@
  */
 import { HostClock } from "@typeonce/ritmo"
 import type * as Lint from "@typeonce/ritmo-devtools/Lint"
-import { Game, Root, idleIntent, makeDebugRuntime, update } from "./sim/game.ts"
+import { Game, Happened, Root, idleIntent, makeDebugRuntime, update } from "./sim/game.ts"
 import { fixtureTrack } from "./sim/track/index.ts"
 
 export const lintTarget = async (): Promise<Lint.Target<typeof Game.schema, typeof Root>> => ({
   runtime: makeDebugRuntime(fixtureTrack, "car", { snapshot: () => idleIntent("car") }, { hostClock: HostClock.test() }),
-  schedules: { update }
+  schedules: { update },
+  // The session reads these with `runtime.events(Happened)`.
+  hostReads: [Happened]
 })
