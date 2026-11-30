@@ -6,7 +6,8 @@
  *
  * No corner close button, no Escape or backdrop-click dismissal: staying requires clicking
  * the small cancel control at the bottom. While open, game input is paused (`modal()`) and
- * non-shortcut keys are kept from the board (`L`, `Esc`) and the car.
+ * non-shortcut keys are kept from the board (`L`, `Esc`) and the car: the dialog holds focus and
+ * stops them on itself.
  */
 import { el, setHudColours } from "./panels-dom.ts"
 import "./champions-gate.css"
@@ -124,7 +125,7 @@ export const createChampionsGate = (): ChampionsGate => {
     rememberDismissed()
     scrim.hidden = true
     pill.hidden = false
-    window.removeEventListener("keydown", onKeyDown, true)
+    scrim.removeEventListener("keydown", onKeyDown)
     if (document.activeElement instanceof HTMLElement && scrim.contains(document.activeElement)) {
       document.activeElement.blur()
     }
@@ -162,26 +163,31 @@ export const createChampionsGate = (): ChampionsGate => {
   }
 
   // While open, keep Escape / L / driving keys from reaching the board or the car, while
-  // letting Tab and browser shortcuts work normally.
+  // letting Tab and browser shortcuts work normally. The dialog keeps focus while it is open
+  // (it takes it at once, a click on it lands on it, and `ready` moves it to the CTA), so its
+  // keys arrive at its own listener, which keeps them from the page's listeners on `window`.
+  // The car's `Keyboard.actions` already leaves every key alone while an `aria-modal` is shown.
   const onKeyDown = (event: KeyboardEvent): void => {
     if (!open || event.metaKey || event.ctrlKey || event.altKey) return
     if (event.key === "Tab") return
     if (event.key === "Enter" && !event.repeat && document.activeElement !== stay) {
       event.preventDefault()
-      event.stopImmediatePropagation()
+      event.stopPropagation()
       go("gate-cta")
       return
     }
     if (event.key === "Enter" && document.activeElement === stay) return
     event.preventDefault()
-    event.stopImmediatePropagation()
+    event.stopPropagation()
   }
 
   cta.addEventListener("click", () => stopTimer())
   stay.addEventListener("pointerdown", (event) => event.preventDefault())
   stay.addEventListener("click", () => dismiss())
   pill.addEventListener("pointerdown", (event) => event.preventDefault())
-  if (open) window.addEventListener("keydown", onKeyDown, true)
+  scrim.tabIndex = -1
+  scrim.addEventListener("keydown", onKeyDown)
+  if (open) scrim.focus({ preventScroll: true })
 
   return {
     modal: () => open,

@@ -10,10 +10,11 @@
  * 4. `DriveCar` moves the car (road, air, walls) and asks for a reset when it is off the track;
  * 5. `MoveObstacles` moves the props and the doors, and knocks the car against them and the posts;
  * 6. `CountLap` starts the clock and counts the lines crossed;
- * 7. `Reset` puts everything back on the line when a restart or a reset was asked for;
- * 8. `Collect` keeps this tick's events in `Outbox` for the session.
+ * 7. `Reset` puts everything back on the line when a restart or a reset was asked for.
+ *
+ * The session reads the tick's `Happened` events with `runtime.events(Happened)`.
  */
-import { Clock } from "@typeonce/ritmo"
+import { Clock, Snapshot } from "@typeonce/ritmo"
 import type { Debug } from "@typeonce/ritmo"
 import type { Source } from "@typeonce/ritmo/Schedule"
 import { carAt } from "./car.ts"
@@ -22,7 +23,6 @@ import type { Steering } from "./schema.ts"
 import { CourseService, DriveSource, Game, Time } from "./state.ts"
 import type { Course, DriveIntent } from "./state.ts"
 import { FindBoost } from "./systems/boost.ts"
-import { Collect } from "./systems/collect.ts"
 import { DriveCar } from "./systems/drive.ts"
 import { ReadInput } from "./systems/input.ts"
 import { CountLap } from "./systems/lap.ts"
@@ -32,13 +32,13 @@ import { locateBelow } from "./track/query.ts"
 import { contact, handling, step } from "./tuning.ts"
 import type { TrackData } from "./types.ts"
 
-export { Car, ContactValues, CourseService, DriveSource, Game, HandlingValues, Input, Lap, Obstacles, Outbox, Root, SteeringMode, Time } from "./state.ts"
+export { Car, ContactValues, CourseService, DriveSource, Game, HandlingValues, Input, Happened, Lap, Obstacles, Root, SteeringMode, Time } from "./state.ts"
 export type { Course, DriveIntent, RaceSchema } from "./state.ts"
-export { ReadOutbox, ReadView } from "./view.ts"
+export { ReadView } from "./view.ts"
 
 const AdvanceTime = Clock.system(Game, { name: "Race/AdvanceTime", resource: Time })
 
-export const update = Game.Schedule(AdvanceTime, ReadInput, FindBoost, DriveCar, MoveObstacles, CountLap, Reset, Collect)
+export const update = Game.Schedule(AdvanceTime, ReadInput, FindBoost, DriveCar, MoveObstacles, CountLap, Reset)
 
 /** The course for a track: the start and the obstacles at rest, worked out once. Throws when the start is not on the road. */
 export const courseOf = (track: TrackData): Course => {
@@ -62,10 +62,10 @@ const build = <const Enabled extends Debug.Option | undefined>(track: TrackData,
       Car: course.startCar,
       Lap: { _tag: "ready", attempt: 1 },
       Obstacles: course.rest,
-      Outbox: [],
       HandlingValues: handling,
       ContactValues: contact
     },
+    saves: Snapshot.migrations("9cc82bce62fcd3b8"),
     debug
   })
   if (!made.ok) throw new Error(`The race could not start: ${JSON.stringify(made.error)}`)

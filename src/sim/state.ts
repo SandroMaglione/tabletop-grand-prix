@@ -4,9 +4,9 @@
  * - Saved state (a snapshot keeps it, a restore brings it back): the clock, the input held
  *   this tick, the steering, the car, the lap and the obstacles. Each is built from its
  *   schema in `schema.ts`.
- * - Unsaved state: `Outbox` (this tick's events, for the session) and the game's values
- *   (`HandlingValues`, `ContactValues`). The values are the rules, not the race: after a
- *   restore they are what this build was made with, never what an old save held.
+ * - Unsaved state: the game's values (`HandlingValues`, `ContactValues`). The values are the
+ *   rules, not the race: after a restore they are what this build was made with, never what an
+ *   old save held.
  * - From the host: the track (`CourseService`, plain data worked out once) and the player's
  *   input, one value per tick (`DriveSource`), which is also what replays and the fuzzer feed.
  */
@@ -63,8 +63,6 @@ export const Car = Descriptor.ConstructedResource(codec(CarSchema))("Race/Car", 
 export const Lap = Descriptor.ConstructedResource(codec(LapSchema))("Race/Lap")
 /** The props, the doors and the post the car touches. */
 export const Obstacles = Descriptor.ConstructedResource(codec(ObstaclesSchema))("Race/Obstacles")
-/** What happened during the last tick, for the session to collect. */
-export const Outbox = Descriptor.TransientResource<ReadonlyArray<RaceEvent>>()("Race/Outbox")
 /** The car's numbers (`tuning.ts`). */
 export const HandlingValues = Descriptor.TransientResource<Handling>()("Race/Handling", { meta: handlingMeta })
 /** The numbers of every collision with props, posts and doors (`tuning.ts`). */
@@ -74,14 +72,14 @@ export const CourseService = Descriptor.Service<Course>()("Race/Course")
 /** The player's input for the tick about to run. */
 export const DriveSource = Descriptor.Service<Source<DriveIntent>>()("Race/DriveSource")
 
-/** Everything the page hears about, collected by the session for `drainEvents`. */
+/** Everything the page hears about: the session reads it with `runtime.events(Happened)` for `drainEvents`. */
 export const Happened = Descriptor.Event<RaceEvent>()("Race/Happened")
 /** A request to start the attempt again, handled at the end of the tick. */
 export const ResetRequest = Descriptor.Event<{ readonly reason: "off-track" | "manual" }>()("Race/ResetRequest")
 
 export const Root = Schema.defineRoot("Race")
 const schema = Schema.fragment({
-  resources: { Time, Input, SteeringMode, Car, Lap, Obstacles, Outbox, HandlingValues, ContactValues },
+  resources: { Time, Input, SteeringMode, Car, Lap, Obstacles, HandlingValues, ContactValues },
   events: { Happened, ResetRequest }
 })
 type SchemaOf = typeof schema

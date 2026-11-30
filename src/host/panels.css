@@ -351,6 +351,7 @@
   flex-direction: column;
   background: var(--hud-back);
 }
+.tgp-all-rows:focus { outline: none; }
 .tgp-all-rows {
   position: relative;
   flex: 1;

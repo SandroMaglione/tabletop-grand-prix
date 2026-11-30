@@ -1,7 +1,7 @@
-/** What the session reads from the world: the race as plain data for the page, and this tick's events. */
+/** What the session reads from the world: the race as plain data for the page. */
 import { Ops } from "@typeonce/ritmo"
 import { driftCharge } from "./car.ts"
-import { Car, CourseService, Game, HandlingValues, Lap, Obstacles, Outbox, Time } from "./state.ts"
+import { Car, CourseService, Game, HandlingValues, Lap, Obstacles, Time } from "./state.ts"
 import { speedLimit } from "./systems/boost.ts"
 import { msOf } from "./systems/lap.ts"
 import { locateNear, surfaceAt } from "./track/query.ts"
@@ -67,5 +67,3 @@ export const ReadView = Game.Inspector(
     }
   }
 )
-
-export const ReadOutbox = Game.Inspector("Race/ReadOutbox", { resources: { outbox: Game.System.readResource(Outbox) } }, ({ resources }) => resources.outbox.get())

@@ -31,6 +31,7 @@
   user-select: none;
 }
 .tgp-gate[hidden], .tgp-gate [hidden] { display: none !important; }
+.tgp-gate:focus { outline: none; }
 
 .tgp-gate-card {
   position: relative;
