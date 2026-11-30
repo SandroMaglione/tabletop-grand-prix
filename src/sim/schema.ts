@@ -13,11 +13,11 @@ import { Clock } from "@typeonce/ritmo"
 import { Schema as S } from "effect"
 import { step } from "./tuning.ts"
 
-/** An Effect schema as a Ritmo codec: decodes saved JSON, and encodes values back to it. */
+/** An Effect schema as a Ritmo codec: decodes saved JSON, encodes values back to it, and exposes Standard JSON Schema v1. */
 export const codec = <Sc extends S.Top & { readonly DecodingServices: never; readonly EncodingServices: never }>(schema: Sc) => {
   const json = S.toCodecJson(schema)
   return {
-    "~standard": S.toStandardSchemaV1(json)["~standard"],
+    "~standard": S.toStandardJSONSchemaV1(S.toStandardSchemaV1(json))["~standard"],
     "~encode": S.toStandardSchemaV1(S.flip(json))
   }
 }
@@ -28,8 +28,8 @@ const num = S.Finite
 const count = S.Int.check(S.isGreaterThanOrEqualTo(0))
 /** A value from 0 to 1. */
 const share = S.Finite.check(S.isGreaterThanOrEqualTo(0), S.isLessThanOrEqualTo(1))
-/** A step of the race's clock something ends on. */
-const deadline = S.declare(Clock.isDeadline(step))
+/** A step of the race's clock something ends on: its whole-number wire form, refined by the clock's guard. */
+const deadline = S.Int.pipe(S.check(S.isGreaterThanOrEqualTo(0)), S.annotate({ description: "ritmo/Clock.Deadline" }), S.refine(Clock.isDeadline(step)))
 
 // ── Steering and input ─────────────────────────────────────────────────
 

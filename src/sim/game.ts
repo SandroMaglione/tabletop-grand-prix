@@ -13,7 +13,7 @@
  * 7. `Reset` puts everything back on the line when a restart or a reset was asked for;
  * 8. `Collect` keeps this tick's events in `Outbox` for the session.
  */
-import { Clock } from "@typeonce/ritmo"
+import { Clock, Snapshot } from "@typeonce/ritmo"
 import type { Debug } from "@typeonce/ritmo"
 import type { Source } from "@typeonce/ritmo/Schedule"
 import { carAt } from "./car.ts"
@@ -66,6 +66,7 @@ const build = <const Enabled extends Debug.Option | undefined>(track: TrackData,
       HandlingValues: handling,
       ContactValues: contact
     },
+    saves: Snapshot.migrations("9cc82bce62fcd3b8"),
     debug
   })
   if (!made.ok) throw new Error(`The race could not start: ${JSON.stringify(made.error)}`)

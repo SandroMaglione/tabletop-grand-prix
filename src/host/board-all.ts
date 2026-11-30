@@ -197,9 +197,12 @@ export const createAllBoard = (online: Online, actions: RowActions, sectors: num
     fill()
   }
 
+  // The list takes focus when the board opens, so the keys that scroll it reach the board's own listener.
+  list.tabIndex = -1
   const show = (): void => {
     if (!root.hidden) return
     root.hidden = false
+    list.focus({ preventScroll: true })
     void jump(myRank())
   }
 
@@ -218,7 +221,8 @@ export const createAllBoard = (online: Online, actions: RowActions, sectors: num
     if (event.target === root) hide()
   })
   // The car's keys are the list's while it is open (the car's own handler leaves them unused).
-  window.addEventListener("keydown", (event) => {
+  // Focus is in the board while it is open (the list takes it on `show`), so its keys arrive here.
+  root.addEventListener("keydown", (event) => {
     if (root.hidden || event.ctrlKey || event.metaKey || event.altKey) return
     const page = list.clientHeight * 0.9
     const by: Record<string, number> = { ArrowUp: -ROW, ArrowDown: ROW, PageUp: -page, PageDown: page }

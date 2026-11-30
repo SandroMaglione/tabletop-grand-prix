@@ -9,7 +9,7 @@ import type { Handling } from "../tuning.ts"
 export const speedLimit = (boost: Boost, handling: Handling, time: Clock.Time): number => {
   if (boost._tag === "pad") return handling.boostTopSpeed
   if (boost._tag === "off" || Clock.reached(time, boost.until)) return handling.topSpeed
-  const left = Clock.remaining(time, boost.until) / Clock.steps(boostFade)
+  const left = Clock.remaining(time, boost.until) / boostFade.steps
   return handling.topSpeed + (handling.boostTopSpeed - handling.topSpeed) * left
 }
 
